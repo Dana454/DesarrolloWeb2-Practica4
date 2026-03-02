@@ -1,0 +1,49 @@
+const initialBudget = () => {
+  const localStorageBudget = localStorage.getItem('budget');
+  return localStorageBudget ? parseFloat(localStorageBudget) : 0;
+}
+
+const localStorageExpenses = () => {
+  const localStoragExpenses = localStorage.getItem('expenses');
+  return localStoragExpenses ? JSON.parse(localStoragExpenses) : [];
+}
+
+export const initialState = {
+    budget: initialBudget(),
+    modal: false,
+    expenses:localStorageExpenses(),
+    editingId:"",
+    CurrentCategory: ""
+}
+
+export const budgetReducer = (state,action)=>{
+    switch(action.type){
+        case "add-budget":
+            return{...state, budget:action.payload.budget}
+        case "show-modal":
+            return{...state, modal:true}
+        case "close-modal":
+            return{...state, modal:false, editingId:""}
+        case "add-expense":
+            return{...state, expenses:[...state.expenses,{...action.payload.expense, id: new Date().getTime()}] , modal:false}
+        case"remove-expense":
+            return{...state, expenses: state.expenses.filter(expense=> expense.id!=action.payload.id), editingId:""}
+        case "get-expense-by-id":
+            return{...state, editingId: action.payload.id, modal:true}
+        case "update-expense":
+            return{...state, expenses: state.expenses.map(expense=> expense.id===action.payload.expense.id ? action.payload.expense : expense), modal: false, editingId:""}
+        case "add-filter-category":
+            return{...state, CurrentCategory:action.payload.categoryId}
+        case "reset-app":
+            return {
+                budget: 0,
+                modal: false,
+                expenses: [],
+                editingId: "",
+                CurrentCategory: ""
+            }
+        default:
+            return state;
+    }
+    //Paso 42 listo
+}
